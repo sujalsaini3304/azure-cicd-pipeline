@@ -1,15 +1,356 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CICD Pipeline</title>
+    <title>Professional Tic-Tac-Toe</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a2a3a, #0d1b2a);
+            color: #e0e1dd;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 300;
+            letter-spacing: 2px;
+            margin-bottom: 10px;
+            color: #e0e1dd;
+        }
+
+        .subtitle {
+            font-size: 1rem;
+            color: #778da9;
+            font-weight: 300;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .player-turn {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .player-turn span {
+            color: #4cc9f0;
+        }
+
+        .score-board {
+            display: flex;
+            gap: 20px;
+        }
+
+        .score {
+            text-align: center;
+        }
+
+        .score-value {
+            font-size: 1.5rem;
+            font-weight: 600;
+        }
+
+        .score-label {
+            font-size: 0.8rem;
+            color: #778da9;
+            margin-top: 5px;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .cell {
+            aspect-ratio: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .cell:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .cell.x {
+            color: #4cc9f0;
+        }
+
+        .cell.o {
+            color: #f72585;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #e0e1dd;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        button:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        button.reset {
+            background: rgba(76, 201, 240, 0.2);
+            color: #4cc9f0;
+        }
+
+        button.reset:hover {
+            background: rgba(76, 201, 240, 0.3);
+        }
+
+        .game-status {
+            text-align: center;
+            margin-top: 20px;
+            min-height: 24px;
+            font-size: 1.1rem;
+            color: #4cc9f0;
+        }
+
+        .winning-cell {
+            background: rgba(76, 201, 240, 0.1);
+            border: 1px solid rgba(76, 201, 240, 0.3);
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .cell {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
 </head>
-
 <body>
-    <h1 style="text-align: center;">Azure CICD Pipeline</h1>
-    <h2 style="text-align: center;">Commit - 1</h2>
-</body>
+    <div class="container">
+        <header>
+            <h1>TIC-TAC-TOE</h1>
+            <p class="subtitle">A game of strategy and foresight</p>
+        </header>
+        
+        <div class="game-info">
+            <div class="player-turn">Current Player: <span id="current-player">X</span></div>
+            <div class="score-board">
+                <div class="score">
+                    <div class="score-value" id="score-x">0</div>
+                    <div class="score-label">Player X</div>
+                </div>
+                <div class="score">
+                    <div class="score-value" id="score-o">0</div>
+                    <div class="score-label">Player O</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="game-board" id="game-board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        
+        <div class="game-status" id="game-status"></div>
+        
+        <div class="controls">
+            <button class="reset" id="reset-btn">New Game</button>
+            <button id="restart-btn">Restart Match</button>
+        </div>
+    </div>
 
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Game state
+            const gameState = {
+                board: ['', '', '', '', '', '', '', '', ''],
+                currentPlayer: 'X',
+                gameActive: true,
+                scores: {
+                    X: 0,
+                    O: 0
+                }
+            };
+
+            // DOM elements
+            const cells = document.querySelectorAll('.cell');
+            const currentPlayerElement = document.getElementById('current-player');
+            const gameStatusElement = document.getElementById('game-status');
+            const resetButton = document.getElementById('reset-btn');
+            const restartButton = document.getElementById('restart-btn');
+            const scoreXElement = document.getElementById('score-x');
+            const scoreOElement = document.getElementById('score-o');
+
+            // Winning combinations
+            const winningConditions = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+                [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+                [0, 4, 8], [2, 4, 6]             // diagonals
+            ];
+
+            // Handle cell click
+            function handleCellClick(e) {
+                const clickedCell = e.target;
+                const cellIndex = parseInt(clickedCell.getAttribute('data-index'));
+
+                // Check if cell is already occupied or game is inactive
+                if (gameState.board[cellIndex] !== '' || !gameState.gameActive) {
+                    return;
+                }
+
+                // Update board and UI
+                gameState.board[cellIndex] = gameState.currentPlayer;
+                clickedCell.textContent = gameState.currentPlayer;
+                clickedCell.classList.add(gameState.currentPlayer.toLowerCase());
+
+                // Check for win or draw
+                if (checkWin()) {
+                    endGame(false);
+                } else if (isDraw()) {
+                    endGame(true);
+                } else {
+                    // Switch player
+                    gameState.currentPlayer = gameState.currentPlayer === 'X' ? 'O' : 'X';
+                    currentPlayerElement.textContent = gameState.currentPlayer;
+                }
+            }
+
+            // Check for win
+            function checkWin() {
+                for (let i = 0; i < winningConditions.length; i++) {
+                    const [a, b, c] = winningConditions[i];
+                    if (
+                        gameState.board[a] &&
+                        gameState.board[a] === gameState.board[b] &&
+                        gameState.board[a] === gameState.board[c]
+                    ) {
+                        // Highlight winning cells
+                        cells[a].classList.add('winning-cell');
+                        cells[b].classList.add('winning-cell');
+                        cells[c].classList.add('winning-cell');
+                        return true;
+                    }
+                }
+                return false;
+            }
+
+            // Check for draw
+            function isDraw() {
+                return !gameState.board.includes('');
+            }
+
+            // End the game
+            function endGame(isDraw) {
+                gameState.gameActive = false;
+                
+                if (isDraw) {
+                    gameStatusElement.textContent = "Game ended in a draw!";
+                } else {
+                    gameStatusElement.textContent = `Player ${gameState.currentPlayer} wins!`;
+                    gameState.scores[gameState.currentPlayer]++;
+                    updateScores();
+                }
+            }
+
+            // Update score display
+            function updateScores() {
+                scoreXElement.textContent = gameState.scores.X;
+                scoreOElement.textContent = gameState.scores.O;
+            }
+
+            // Reset the game (new match)
+            function resetGame() {
+                gameState.board = ['', '', '', '', '', '', '', '', ''];
+                gameState.currentPlayer = 'X';
+                gameState.gameActive = true;
+                
+                currentPlayerElement.textContent = gameState.currentPlayer;
+                gameStatusElement.textContent = '';
+                
+                cells.forEach(cell => {
+                    cell.textContent = '';
+                    cell.classList.remove('x', 'o', 'winning-cell');
+                });
+            }
+
+            // Restart the match (reset scores too)
+            function restartMatch() {
+                gameState.scores.X = 0;
+                gameState.scores.O = 0;
+                updateScores();
+                resetGame();
+            }
+
+            // Event listeners
+            cells.forEach(cell => cell.addEventListener('click', handleCellClick));
+            resetButton.addEventListener('click', resetGame);
+            restartButton.addEventListener('click', restartMatch);
+        });
+    </script>
+</body>
 </html>
